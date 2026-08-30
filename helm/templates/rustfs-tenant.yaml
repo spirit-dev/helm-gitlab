@@ -1,0 +1,42 @@
+apiVersion: rustfs.com/v1alpha1
+kind: Tenant
+metadata:
+  name: {{ .Release.Name }}-rustfs
+  namespace: {{ .Release.Namespace }}
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+  labels:
+    app: {{ include "gitlabContext.name" . }}
+    chart: {{ include "gitlabContext.chart" . }}
+    release: {{ .Release.Name }}
+    heritage: {{ .Release.Service }}
+spec:
+  credsSecret:
+    name: {{ .Release.Name }}-rustfs-creds
+  users:
+    - name: gitlab
+      credsSecret:
+        name: {{ .Release.Name }}-rustfs-user-creds
+      policies:
+        - consoleAdmin
+  buckets:
+    - name: git-lfs
+    - name: gitlab-artifacts
+    - name: gitlab-uploads
+    - name: gitlab-packages
+    - name: gitlab-backups
+    - name: registry
+    - name: runner-cache
+    - name: tmp
+  pools:
+    - name: pool-0
+      servers: 1
+      persistence:
+        volumesPerServer: 1
+        volumeClaimTemplate:
+          accessModes:
+            - ReadWriteOnce
+          resources:
+            requests:
+              storage: 150Gi
+          storageClassName: longhorn

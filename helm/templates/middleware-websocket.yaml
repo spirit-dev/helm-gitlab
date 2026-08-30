@@ -28,4 +28,4 @@ spec:
   tls:
     secretName: gitlab-external-private-tls # pragma: allowlist secret
     domains:
-      - main: gitlab-internal.spirit-dev.net
+      - main: {{ .Values.gitlab.global.hosts.gitlab.name }}
