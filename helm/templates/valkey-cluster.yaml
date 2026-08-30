@@ -1,0 +1,130 @@
+# Standalone Valkey — GitLab does NOT support Redis/Valkey cluster mode
+# (Sidekiq fails with CROSSSLOT errors on every brpop/heartbeat, imports
+# stay "scheduled" forever).
+#
+# Why not the hyperspike valkey-operator? It hardcodes `cluster-enabled yes`
+# in its baked-in valkey.conf (internal/controller/scripts/valkey.conf) and
+# the CRD exposes no standalone toggle — verified on v0.0.61 (latest, and the
+# version deployed here) and on main.
+#
+# TODO when https://github.com/hyperspike/valkey-operator/issues/410
+# (standalone deployment mode) is released:
+#   1. Upgrade the operator (valkey-system/valkey-operator-controller-manager).
+#   2. Replace this file with a Valkey CR configured standalone (see git
+#      history of this file pre-2026-08 for the old CR as a starting point).
+#   3. Keep spec.servicePassword pointing at Secret {{ .Release.Name }}-valkey
+#      key `password` (or delete our Secret and let the operator generate one,
+#      then restart gitlab pods so they pick up the new redis password).
+#   4. global.redis in values.turingpi.yaml keeps pointing at
+#      {{ .Release.Name }}-valkey:6379 — no change needed there.
+apiVersion: v1
+kind: Secret
+metadata:
+  name: {{ .Release.Name }}-valkey
+  namespace: {{ .Release.Namespace }}
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+  labels:
+    app: {{ include "gitlabContext.name" . }}
+    chart: {{ include "gitlabContext.chart" . }}
+    release: {{ .Release.Name }}
+    heritage: {{ .Release.Service }}
+type: Opaque
+stringData:
+  password: "{{ .Values.gitlabContext.valkeyPassword }}"
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ .Release.Name }}-valkey-data
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app: {{ include "gitlabContext.name" . }}
+    release: {{ .Release.Name }}
+spec:
+  accessModes: ["ReadWriteOnce"]
+  storageClassName: longhorn
+  resources:
+    requests:
+      storage: 5Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}-valkey
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app: {{ include "gitlabContext.name" . }}
+    release: {{ .Release.Name }}
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: {{ include "gitlabContext.name" . }}
+      release: {{ .Release.Name }}
+  template:
+    metadata:
+      labels:
+        app: {{ include "gitlabContext.name" . }}
+        release: {{ .Release.Name }}
+        spirit-dev.cluster-mngt.scale.sequence: "1"
+    spec:
+      priorityClassName: database-critical
+      containers:
+        - name: valkey
+          image: valkey/valkey:8.1
+          args:
+            - valkey-server
+            - --requirepass
+            - $(VALKEY_PASSWORD)
+            - --appendonly
+            - "yes"
+            - --maxmemory
+            - 768mb
+            - --maxmemory-policy
+            - noeviction
+          env:
+            - name: VALKEY_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Release.Name }}-valkey
+                  key: password
+          ports:
+            - containerPort: 6379
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              memory: 1Gi
+          readinessProbe:
+            exec:
+              command: ["valkey-cli", "-a", "$(VALKEY_PASSWORD)", "--no-auth-warning", "ping"]
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          volumeMounts:
+            - name: data
+              mountPath: /data
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: {{ .Release.Name }}-valkey-data
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Release.Name }}-valkey
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app: {{ include "gitlabContext.name" . }}
+    release: {{ .Release.Name }}
+spec:
+  selector:
+    app: {{ include "gitlabContext.name" . }}
+    release: {{ .Release.Name }}
+  ports:
+    - name: redis
+      port: 6379
+      targetPort: 6379

@@ -1,7 +1,7 @@
 .ONESHELL:
 
 # Service
-NAMESPACE = gitlab
+NAMESPACE = gitlab-next
 RELEASE_NAME = gitlab
 # ENV ?= ### Specify the env to use
 ENV = turingpi
