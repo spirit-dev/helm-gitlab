@@ -1,6 +1,6 @@
 dependencies:
 - name: gitlab
   repository: https://charts.gitlab.io/
-  version: 10.3.2
-digest: sha256:66bbf60110dc2204ea8ec43d8e6acbb7ba2b812d689d076ff16c70c3cf533c8d
-generated: "2026-09-11T10:11:32.97295408Z"
+  version: 10.4.0
+digest: sha256:204ead40acb40c0168ffbc9ad2e6a4ac346839955472e922fee8a7b0dafe7b93
+generated: "2026-09-18T10:11:54.834096668Z"
