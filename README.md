@@ -10,10 +10,16 @@
 
 <!--TOC-->
 
+______________________________________________________________________
+
+**Table of Contents**
+
 - [Installation process](#installation-process)
 - [troubleshooting](#troubleshooting)
   - [MinIO issue](#minio-issue)
   - [Execute Rake commands](#execute-rake-commands)
+
+______________________________________________________________________
 
 <!--TOC-->
 
