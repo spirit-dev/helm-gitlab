@@ -7,7 +7,7 @@ sources:
 dependencies:
   - name: gitlab
     repository: https://charts.gitlab.io/
-    version: 10.5.4
+    version: 10.5.6
 
 # A chart can be either an 'application' or a 'library' chart.
 #
