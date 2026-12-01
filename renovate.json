@@ -14,5 +14,14 @@
   },
   "pin": {
     "automerge": false
+  },
+  "postUpgradeTasks": {
+    "commands": [
+      "./hack/sync-chart-version.sh"
+    ],
+    "fileFilters": [
+      "helm/Chart.yaml"
+    ],
+    "executionMode": "update"
   }
 }
