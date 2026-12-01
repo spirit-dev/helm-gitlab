@@ -20,7 +20,9 @@
       "./hack/sync-chart-version.sh"
     ],
     "fileFilters": [
-      "helm/Chart.yaml"
+      "helm/Chart.yaml",
+      "helm/values.yaml",
+      "helm/values.turingpi.yaml"
     ],
     "executionMode": "update"
   }

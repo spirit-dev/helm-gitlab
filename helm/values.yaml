@@ -65,7 +65,7 @@ gitlab:
     edition: ee
 
     ## https://docs.gitlab.com/charts/charts/globals#gitlab-version
-    gitlabVersion: "19.2.0"
+    gitlabVersion: "19.5.9"
 
     ## https://docs.gitlab.com/charts/charts/globals#application-resource
     application:
